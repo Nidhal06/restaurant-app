@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Menu (public read, admin write) ───────────────────
+    match /menu/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ─── Categories (public read, admin write) ─────────────
+    match /categories/{catId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // ─── Messages (admin only) ─────────────────────────────
+    match /messages/{msgId} {
+      // Anyone can create (contact form)
+      allow create: if true;
+      // Only admin can read, update, delete
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ─── Helper: check admin role ──────────────────────────
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'admin@restaurant.com';
+    }
+  }
+}
